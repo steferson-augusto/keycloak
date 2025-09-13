@@ -1,0 +1,121 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Bem-vindo à Aplicação Keycloak MVC</h1>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="alert alert-success" role="alert">
+            <h4 class="alert-heading">Olá, @(User.Identity.Name)!</h4>
+            <p>Você está logado com sucesso através do Keycloak.</p>
+            <hr>
+            <p class="mb-0">
+                <a asp-controller="Home" asp-action="Profile" class="btn btn-primary me-2">Ver Perfil</a>
+                <a asp-controller="Home" asp-action="Dashboard" class="btn btn-info">Dashboard</a>
+            </p>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Suas Roles</h5>
+                        @{
+                            var userRoles = User.Claims.Where(c => c.Type == "role").Select(c => c.Value).ToList();
+                        }
+                        @if (userRoles.Any())
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var role in userRoles)
+                                {
+                                    <li class="list-group-item">
+                                        <span class="badge bg-secondary">@role</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="card-text">Nenhuma role encontrada.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Páginas Disponíveis</h5>
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Home" asp-action="Profile" class="btn btn-outline-primary btn-sm">Perfil Completo</a>
+                            <a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-info btn-sm">Dashboard</a>
+                            @if (User.HasClaim("role", "admin"))
+                            {
+                                <a asp-controller="Home" asp-action="Admin" class="btn btn-outline-danger btn-sm">Admin Panel</a>
+                            }
+                            <a asp-controller="Home" asp-action="Debug" class="btn btn-outline-secondary btn-sm">Debug Claims</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Informações de Login</h5>
+                        <p class="card-text">
+                            <strong>Usuário:</strong> @(User.Identity.Name)<br>
+                            <strong>Autenticado via:</strong> Keycloak<br>
+                            <strong>Tipo de Auth:</strong> @(User.Identity.AuthenticationType)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">Você não está logado</h4>
+            <p>Esta é uma aplicação demonstrando integração com Keycloak para autenticação.</p>
+            <hr>
+            <p class="mb-0">
+                <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Fazer Login</a>
+            </p>
+        </div>
+
+        <div class="mt-4">
+            <h3>Funcionalidades da Aplicação:</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <ul class="list-group">
+                        <li class="list-group-item">
+                            <i class="bi bi-shield-check"></i> Autenticação via Keycloak
+                        </li>
+                        <li class="list-group-item">
+                            <i class="bi bi-person-check"></i> Autorização baseada em roles
+                        </li>
+                        <li class="list-group-item">
+                            <i class="bi bi-info-circle"></i> Visualização de claims e perfil
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-group">
+                        <li class="list-group-item">
+                            <i class="bi bi-graph-up"></i> Dashboard personalizado
+                        </li>
+                        <li class="list-group-item">
+                            <i class="bi bi-gear"></i> Painel administrativo
+                        </li>
+                        <li class="list-group-item">
+                            <i class="bi bi-box-arrow-right"></i> Logout seguro
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+</div>

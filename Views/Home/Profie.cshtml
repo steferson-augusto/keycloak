@@ -1,0 +1,148 @@
+﻿@model KeycloakMvcApp.Models.UserInfoViewModel
+@{
+    ViewData["Title"] = "Perfil do Usuário";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>Informações do Usuário</h4>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <tbody>
+                        <tr>
+                            <th scope="row">Status de Autenticação:</th>
+                            <td>
+                                @if (Model.IsAuthenticated)
+                                {
+                                    <span class="badge bg-success">Autenticado</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Não Autenticado</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Nome de Usuário:</th>
+                            <td>@Model.Username</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Tipo de Autenticação:</th>
+                            <td>@(User.Identity.AuthenticationType ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Total de Claims:</th>
+                            <td>@Model.Claims.Count</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Ações Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-controller="Home" asp-action="Dashboard" class="btn btn-primary btn-sm">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    @if (User.HasClaim("role", "admin"))
+                    {
+                        <a asp-controller="Home" asp-action="Admin" class="btn btn-danger btn-sm">
+                            <i class="bi bi-gear"></i> Admin Panel
+                        </a>
+                    }
+                    <a asp-controller="Account" asp-action="UserInfo" class="btn btn-info btn-sm">
+                        <i class="bi bi-info-circle"></i> User Info JSON
+                    </a>
+                    <form method="post" asp-controller="Account" asp-action="Logout">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Claims Recebidas do Keycloak</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Claims.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in Model.Claims.OrderBy(c => c.Type))
+                                {
+                                    <tr>
+                                        <td>
+                                            <code>@claim.Type</code>
+                                        </td>
+                                        <td>
+                                            @if (claim.Type == "role")
+                                            {
+                                                <span class="badge bg-primary">@claim.Value</span>
+                                            }
+                                            else if (claim.Type.Contains("email"))
+                                            {
+                                                <a href="mailto:@claim.Value">@claim.Value</a>
+                                            }
+                                            else if (claim.Type.Contains("url") && Uri.IsWellFormedUriString(claim.Value, UriKind.Absolute))
+                                            {
+                                                <a href="@claim.Value" target="_blank">@claim.Value</a>
+                                            }
+                                            else
+                                            {
+                                                @claim.Value
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Nenhuma claim encontrada. Isso pode indicar um problema na configuração.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Destacar roles na tabela
+        document.querySelectorAll('td code').forEach(el => {
+            if (el.textContent === 'role') {
+                el.parentElement.parentElement.classList.add('table-primary');
+            }
+        });
+    </script>
+}
