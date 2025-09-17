@@ -29,11 +29,11 @@
                         </tr>
                         <tr>
                             <th scope="row">Nome de Usuário:</th>
-                            <td>@Model.Username</td>
+                            <td>@User.Identity?.Name</td>
                         </tr>
                         <tr>
                             <th scope="row">Tipo de Autenticação:</th>
-                            <td>@(User.Identity.AuthenticationType ?? "N/A")</td>
+                            <td>@(User.Identity?.AuthenticationType ?? "N/A")</td>
                         </tr>
                         <tr>
                             <th scope="row">Total de Claims:</th>

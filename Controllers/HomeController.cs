@@ -9,11 +9,13 @@ namespace KeycloakMvcApp.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly IAuthorizationService? _authorizationService;
         private readonly ILogger<HomeController> _logger;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, IAuthorizationService? authorizationService)
         {
             _logger = logger;
+            _authorizationService = authorizationService;
         }
 
         // Página inicial - não requer autenticação
@@ -73,6 +75,36 @@ namespace KeycloakMvcApp.Controllers
         public IActionResult Error()
         {
             return View(new Models.ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+
+
+
+
+
+        public async Task<IActionResult> TesteAsync()
+        {
+
+            // Verifica se o usuário pode gerenciar usuários
+            var canManageUsers = await _authorizationService.AuthorizeAsync(
+                User, "ManageUsers");
+
+            // Verifica o nível de acesso
+            var isHighAccess = await _authorizationService.AuthorizeAsync(
+                User, "HighAccessLevel");
+
+            return Ok(new
+            {
+                ShowManageUsersButton = canManageUsers.Succeeded,
+                ShowAdvancedReports = isHighAccess.Succeeded
+            });
+        }
+
+        // 5. Política para atributos customizados
+        [Authorize(Policy = "EditProducts")]
+        public IActionResult EditarProdutos()
+        {
+            return Ok("Acesso para editar produtos.");
         }
     }
 }
